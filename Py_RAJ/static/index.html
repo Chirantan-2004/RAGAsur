@@ -1,0 +1,498 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080b16" />
+  <meta name="description" content="RAGAsur — Your intelligent study companion." />
+
+  <title>RAGAsur — Hybrid RAG Engine</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+  <!-- Background effects -->
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <div class="app-shell">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+      <!-- Brand -->
+      <a class="brand" href="#top" aria-label="RAGAsur home">
+
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path
+              d="M8 8h20c8 0 13 4 13 11
+              0 6-4 10-10 11l9 10H28L16 26v14H8V8Z"
+              fill="url(#brand-gradient)"
+            />
+
+            <path
+              d="M16 16v8h12c3 0 5-1 5-4s-2-4-5-4H16Z"
+              fill="#0A1022"
+            />
+
+            <defs>
+              <linearGradient
+                id="brand-gradient"
+                x1="8"
+                y1="8"
+                x2="40"
+                y2="40"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stop-color="#75A7FF" />
+                <stop offset=".52" stop-color="#8B5CF6" />
+                <stop offset="1" stop-color="#4F46E5" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+
+        <span class="brand-copy">
+          <strong>RAGA<span>sur</span></strong>
+          <small>ASK · SEARCH · LEARN</small>
+        </span>
+
+      </a>
+
+
+      <!-- ENGINE CONTROLS -->
+
+      <section class="panel engine-panel" aria-labelledby="engine-title">
+
+        <div class="section-heading">
+          <span class="section-icon" aria-hidden="true">✳</span>
+          <h2 id="engine-title">Engine controls</h2>
+        </div>
+
+
+        <!-- LLM Provider -->
+
+        <label class="field" for="provider-select">
+
+          <span class="field-label">
+            Primary LLM provider
+          </span>
+
+          <span class="select-wrap">
+            <span class="provider-spark" aria-hidden="true">✦</span>
+
+            <select
+              id="provider-select"
+              aria-label="Primary LLM provider"
+            ></select>
+          </span>
+
+        </label>
+
+
+        <!-- Top K -->
+
+        <label class="field" for="topk-slider">
+
+          <span class="field-head">
+            <span class="field-label">Top-K chunks</span>
+
+            <strong class="value-chip" id="topk-val">4</strong>
+          </span>
+
+          <input
+            id="topk-slider"
+            type="range"
+            min="2"
+            max="6"
+            step="1"
+            value="4"
+          />
+
+          <span class="range-ends">
+            <span>2 chunks</span>
+            <span>6 chunks</span>
+          </span>
+
+        </label>
+
+
+        <!-- Confidence Gate -->
+
+        <label class="field" for="gate-slider">
+
+          <span class="field-head">
+            <span class="field-label">Confidence gate</span>
+
+            <strong class="value-chip" id="gate-val">-6.5</strong>
+          </span>
+
+          <input
+            id="gate-slider"
+            type="range"
+            min="-12"
+            max="2"
+            step="0.5"
+            value="-6.5"
+          />
+
+          <span class="range-ends">
+            <span>Strict</span>
+            <span>Relaxed</span>
+          </span>
+
+        </label>
+
+      </section>
+
+
+      <!-- KNOWLEDGE BASE -->
+
+      <section class="panel docs-panel" aria-labelledby="knowledge-title">
+
+        <div class="section-heading docs-heading">
+
+          <div class="heading-with-icon">
+            <span class="section-icon" aria-hidden="true">▤</span>
+            <h2 id="knowledge-title">Knowledge base</h2>
+          </div>
+
+          <span id="doc-summary" class="muted">
+            Loading...
+          </span>
+
+        </div>
+
+
+        <!-- PDF Upload -->
+
+        <label class="upload-box" id="upload-box" for="pdf-upload">
+
+          <input
+            id="pdf-upload"
+            type="file"
+            accept=".pdf,application/pdf"
+            hidden
+          />
+
+          <span class="upload-icon" aria-hidden="true">↥</span>
+
+          <strong id="upload-label">
+            Upload PDF to index
+          </strong>
+
+          <small>
+            Drop a file here or browse
+          </small>
+
+        </label>
+
+
+        <!-- Indexed Documents -->
+
+        <div
+          id="doc-list"
+          class="doc-list"
+          aria-live="polite"
+        ></div>
+
+      </section>
+
+
+      <!-- SIDEBAR FOOTER -->
+
+      <div class="sidebar-footer">
+
+        <button
+          id="clear-btn"
+          class="btn-secondary"
+          type="button"
+        >
+          <span aria-hidden="true">⌫</span>
+          Clear chat
+        </button>
+
+        <a
+          href="/docs"
+          target="_blank"
+          rel="noreferrer"
+          class="btn-link"
+        >
+          <span aria-hidden="true">↗</span>
+          API docs
+        </a>
+
+      </div>
+
+    </aside>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-area" id="top">
+
+
+      <!-- TOP HEADER -->
+
+      <header class="topbar">
+
+        <div class="topbar-copy">
+
+          <div class="eyebrow">
+            <span class="online-dot"></span>
+            HYBRID RETRIEVAL SYSTEM
+          </div>
+
+          <h1>
+            RAGA<span>sur</span>
+          </h1>
+
+          <p>Your intelligent study companion</p>
+
+
+          <!-- Retrieval Pipeline -->
+
+          <div class="pipeline-pills" aria-label="Retrieval pipeline">
+
+            <span>
+              <i>▤</i>
+              BGE-small Dense
+            </span>
+
+            <span>
+              <i>⌕</i>
+              BM25 Sparse
+            </span>
+
+            <span>
+              <i>⤢</i>
+              RRF Fusion
+            </span>
+
+            <span>
+              <i>✧</i>
+              Cross-Encoder Rerank
+            </span>
+
+            <span>
+              <i>⬡</i>
+              Confidence Gate
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- DASHBOARD STATISTICS -->
+
+        <div class="kpi-strip" aria-label="Knowledge base statistics">
+
+          <div class="kpi">
+
+            <span class="kpi-icon" aria-hidden="true">▧</span>
+
+            <div>
+              <small>Indexed docs</small>
+              <strong id="kpi-docs">—</strong>
+            </div>
+
+          </div>
+
+
+          <div class="kpi">
+
+            <span class="kpi-icon" aria-hidden="true">▦</span>
+
+            <div>
+              <small>Total chunks</small>
+              <strong id="kpi-chunks">—</strong>
+            </div>
+
+          </div>
+
+
+          <div class="kpi kpi-wide">
+
+            <span class="kpi-icon" aria-hidden="true">ϟ</span>
+
+            <div>
+              <small>Provider failover</small>
+              <strong id="kpi-chain">—</strong>
+            </div>
+
+          </div>
+
+        </div>
+
+      </header>
+
+
+      <!-- ================= CHAT AREA ================= -->
+
+      <section
+        id="chat-feed"
+        class="chat-feed"
+        aria-live="polite"
+        aria-label="Chat conversation"
+      >
+
+
+        <!-- EMPTY STATE -->
+
+        <div id="empty-state" class="empty-state">
+
+          <div class="empty-orb" aria-hidden="true">
+            <span>R</span>
+            <i></i>
+            <i></i>
+            <i></i>
+          </div>
+
+          <span class="empty-kicker">
+            YOUR KNOWLEDGE, CONNECTED
+          </span>
+
+          <h2>
+            Ask beyond the surface.
+          </h2>
+
+          <p>
+            Explore your indexed PDFs with grounded answers,
+            precise citations, and transparent retrieval telemetry.
+          </p>
+
+
+          <!-- SUGGESTED QUESTIONS -->
+
+          <div class="starter-grid">
+
+            <button
+              class="starter-card"
+              type="button"
+              data-q="How do diffusion models turn white noise into an image?"
+            >
+              <span class="starter-icon">✧</span>
+
+              <strong>Diffusion models</strong>
+
+              <span>
+                How does noise become an image?
+              </span>
+
+              <i aria-hidden="true">↗</i>
+            </button>
+
+
+            <button
+              class="starter-card"
+              type="button"
+              data-q="What is the spiral model and what are its phases?"
+            >
+              <span class="starter-icon">◈</span>
+
+              <strong>Software engineering</strong>
+
+              <span>
+                Explain the spiral model and its phases.
+              </span>
+
+              <i aria-hidden="true">↗</i>
+            </button>
+
+
+            <button
+              class="starter-card"
+              type="button"
+              data-q="Who won the 2024 Cricket World Cup?"
+            >
+              <span class="starter-icon">◎</span>
+
+              <strong>Confidence gate test</strong>
+
+              <span>
+                Try a question outside your PDFs.
+              </span>
+
+              <i aria-hidden="true">↗</i>
+            </button>
+
+          </div>
+
+
+          <div class="grounding-note">
+            <span>✦</span>
+            Answers are grounded in your knowledge base
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ================= MESSAGE COMPOSER ================= -->
+
+      <form id="query-form" class="composer">
+
+        <span class="composer-mark" aria-hidden="true">
+          ✦
+        </span>
+
+        <input
+          id="query-input"
+          type="text"
+          placeholder="Ask RAGAsur across your indexed PDFs..."
+          autocomplete="off"
+          required
+          aria-label="Your question"
+        />
+
+        <span class="composer-hint">
+          ENTER ↵
+        </span>
+
+        <button
+          id="send-btn"
+          type="submit"
+          aria-label="Send message"
+        >
+          <span>Send</span>
+          <b aria-hidden="true">➤</b>
+        </button>
+
+      </form>
+
+
+      <!-- FOOTER -->
+
+      <footer class="main-footer">
+        RAGAsur
+        <span>·</span>
+        Grounded answers, not guesswork.
+      </footer>
+
+    </main>
+
+  </div>
+
+
+  <!-- Existing JavaScript -->
+  <script src="/static/app.js"></script>
+
+</body>
+</html>
