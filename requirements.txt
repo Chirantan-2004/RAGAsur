@@ -1,0 +1,10 @@
+pymupdf
+numpy
+rank-bm25
+sentence-transformers[onnx]
+python-dotenv
+google-genai
+openai
+fastapi
+uvicorn[standard]
+python-multipart
